@@ -117,7 +117,19 @@ input, select {
     <div class="stat"><span>리바운드</span><b id="rebounds">0</b></div>
     <div class="stat"><span>어시스트</span><b id="assists">0</b></div>
     <p id="status">벤치 멤버</p>
-    <button onclick="playGame()">경기 시작 🏀</button>
+    
+<div class="card">
+  <h3>🏀 경기 중!</h3>
+  <h2 id="score">우리 팀 0 : 0 상대 팀</h2>
+  <p id="gameMessage">공을 잡았다! 무엇을 할까?</p>
+
+  <button onclick="action('three')">3점슛 🎯</button>
+  <button onclick="action('two')">2점슛</button>
+  <button onclick="action('drive')">골밑 돌파</button>
+  <button onclick="action('pass')">패스</button>
+  <button onclick="action('defense')">수비</button>
+</div>
+
     <button onclick="train()">훈련하기 💪</button>
     <p id="result"></p>
   </section>
@@ -169,15 +181,78 @@ function update() {
     player.ovr >= 80 ? "주전 선수 ⭐" : "벤치 멤버";
 }
 
+
+  
+let gameScore = 0;
+let gameActive = false;
+
 function playGame() {
-  player.points += Math.floor(Math.random() * 16) + 5;
-  player.rebounds += Math.floor(Math.random() * 6);
-  player.assists += Math.floor(Math.random() * 5);
-  document.getElementById("result").textContent =
-    "경기 종료! 오늘도 멋진 활약을 펼쳤어!";
+  gameScore = 0;
+  gameActive = true;
+  document.getElementById("score").textContent =
+    "우리 팀 0 : 0 상대 팀";
+  document.getElementById("gameMessage").textContent =
+    "경기 시작! 어떤 플레이를 할까?";
+}
+
+function action(type) {
+  if (!gameActive) {
+    playGame();
+    return;
+  }
+
+  let message = "";
+  let points = 0;
+
+  if (type === "three") {
+    if (Math.random() < 0.4 + player.ovr * 0.003) {
+      points = 3;
+      message = "🎯 3점슛 성공!";
+    } else {
+      message = "아쉽다! 3점슛 실패!";
+    }
+  }
+
+  if (type === "two") {
+    if (Math.random() < 0.65) {
+      points = 2;
+      message = "2점슛 성공!";
+    } else {
+      message = "슛 실패!";
+    }
+  }
+
+  if (type === "drive") {
+    if (Math.random() < 0.6) {
+      points = 2;
+      message = "골밑 돌파 성공!";
+    } else {
+      message = "상대 수비에 막혔다!";
+    }
+  }
+
+  if (type === "pass") {
+    message = "멋진 패스! 팀 공격 성공!";
+    if (Math.random() < 0.5) points = 2;
+  }
+
+  if (type === "defense") {
+    message = "좋은 수비!";
+    player.rebounds++;
+  }
+
+  gameScore += points;
+  player.points += points;
+
+  document.getElementById("score").textContent =
+    "우리 팀 " + gameScore + " : 0 상대 팀";
+
+  document.getElementById("gameMessage").textContent = message;
+
   save();
   update();
 }
+
 
 function train() {
   player.ovr = Math.min(99, player.ovr + 1);

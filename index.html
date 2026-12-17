@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FROM BENCH TO LEGEND</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+header {
+  padding: 35px 15px;
+  background: linear-gradient(135deg,#182d4b,#080e19);
+}
+h1 { font-size: 34px; margin: 8px; }
+.gold { color: #f5bd50; }
+main { padding: 22px; max-width: 500px; margin: auto; }
+.card {
+  background: #1d2b40;
+  padding: 22px;
+  border-radius: 15px;
+  margin: 18px 0;
+}
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 15px;
+  background: #f5bd50;
+  color: #152033;
+  font-weight: bold;
+  font-size: 16px;
+  width: 100%;
+  margin-top: 10px;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 0;
+}
+.hidden { display: none; }
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  border-bottom: 1px solid #40516a;
+}
+</style>
+</head>
+<body>
+<header>
+  <div>🏀 YOUR NBA JOURNEY</div>
+  <h1>FROM BENCH<br><span class="gold">TO LEGEND</span></h1>
+  <p>나만의 NBA 커리어를 시작하라!</p>
+</header>
+
+<main>
+  <section id="home" class="card">
+    <h2>나만의 농구 인생</h2>
+    <p>무명 신인에서 NBA 최고의 선수까지!</p>
+    <button onclick="showCreate()">NEW CAREER</button>
+  </section>
+
+  <section id="create" class="card hidden">
+    <h2>선수 만들기</h2>
+    <input id="playerName" placeholder="선수 이름">
+    <input id="age" type="number" value="19" min="18" max="40">
+    <select id="position">
+      <option>PG</option>
+      <option>SG</option>
+      <option>SF</option>
+      <option>PF</option>
+      <option>C</option>
+    </select>
+    <select id="team">
+      <option>Los Angeles Lakers</option>
+      <option>Boston Celtics</option>
+      <option>Golden State Warriors</option>
+      <option>Chicago Bulls</option>
+      <option>Miami Heat</option>
+      <option>New York Knicks</option>
+      <option>Dallas Mavericks</option>
+      <option>Milwaukee Bucks</option>
+      <option>Denver Nuggets</option>
+      <option>Oklahoma City Thunder</option>
+    </select>
+    <button onclick="createPlayer()">선수 생성하기</button>
+  </section>
+
+  <section id="career" class="card hidden">
+    <h2 id="welcome"></h2>
+    <p id="info"></p>
+    <div class="stat"><span>종합 능력치</span><b id="ovr">60</b></div>
+    <div class="stat"><span>득점</span><b id="points">0</b></div>
+    <div class="stat"><span>리바운드</span><b id="rebounds">0</b></div>
+    <div class="stat"><span>어시스트</span><b id="assists">0</b></div>
+    <p id="status">벤치 멤버</p>
+    <button onclick="playGame()">경기 시작 🏀</button>
+    <button onclick="train()">훈련하기 💪</button>
+    <p id="result"></p>
+  </section>
+</main>
+
+<script>
+let player = null;
+
+function showCreate() {
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("create").classList.remove("hidden");
+}
+
+function createPlayer() {
+  const name = document.getElementById("playerName").value.trim();
+  if (!name) {
+    alert("선수 이름을 입력해 줘!");
+    return;
+  }
+
+  player = {
+    name,
+    age: Number(document.getElementById("age").value),
+    position: document.getElementById("position").value,
+    team: document.getElementById("team").value,
+    ovr: 60, points: 0, rebounds: 0, assists: 0
+  };
+
+  if (player.age < 18 || player.age > 40) {
+    alert("나이는 18~40세로 설정해 줘!");
+    return;
+  }
+
+  save();
+  update();
+  document.getElementById("create").classList.add("hidden");
+  document.getElementById("career").classList.remove("hidden");
+}
+
+function update() {
+  document.getElementById("welcome").textContent = player.name;
+  document.getElementById("info").textContent =
+    player.age + "세 | " + player.position + " | " + player.team;
+  document.getElementById("ovr").textContent = player.ovr;
+  document.getElementById("points").textContent = player.points;
+  document.getElementById("rebounds").textContent = player.rebounds;
+  document.getElementById("assists").textContent = player.assists;
+  document.getElementById("status").textContent =
+    player.ovr >= 80 ? "주전 선수 ⭐" : "벤치 멤버";
+}
+
+function playGame() {
+  player.points += Math.floor(Math.random() * 16) + 5;
+  player.rebounds += Math.floor(Math.random() * 6);
+  player.assists += Math.floor(Math.random() * 5);
+  document.getElementById("result").textContent =
+    "경기 종료! 오늘도 멋진 활약을 펼쳤어!";
+  save();
+  update();
+}
+
+function train() {
+  player.ovr = Math.min(99, player.ovr + 1);
+  document.getElementById("result").textContent =
+    "훈련 완료! 종합 능력치가 1 상승했어!";
+  save();
+  update();
+}
+
+function save() {
+  localStorage.setItem("nbaCareer", JSON.stringify(player));
+}
+</script>
+</body>
+</html>
